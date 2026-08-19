@@ -10,11 +10,22 @@ pipeline {
             }
         }
 
-        stage('Build') {
+        stage('Build Docker Image') {
             steps {
-                echo 'Building Network Security Application...'
+                bat 'docker build -t network-security-app:latest .'
             }
         }
 
+        stage('Trivy Security Scan') {
+            steps {
+                bat 'docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image network-security-app:latest'
+            }
+        }
+
+        stage('Deploy to Kubernetes') {
+            steps {
+                bat 'kubectl apply -f k8s/'
+            }
+        }
     }
 }
